@@ -1,0 +1,245 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 36 30% 96%;
+    --foreground: 25 25% 25%;
+    --card: 0 0% 100%;
+    --card-foreground: 25 25% 25%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 25 25% 25%;
+    --primary: 25 70% 33%;
+    --primary-foreground: 36 30% 96%;
+    --secondary: 30 20% 90%;
+    --secondary-foreground: 25 70% 33%;
+    --muted: 30 20% 90%;
+    --muted-foreground: 25 5% 45%;
+    --accent: 30 30% 85%;
+    --accent-foreground: 25 70% 33%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 30 15% 85%;
+    --input: 30 15% 85%;
+    --ring: 25 70% 33%;
+    --radius: 0.75rem;
+  }
+
+  .dark {
+    --background: 25 30% 12%;
+    --foreground: 36 25% 92%;
+    --card: 25 30% 15%;
+    --card-foreground: 36 25% 92%;
+    --popover: 25 30% 15%;
+    --popover-foreground: 36 25% 92%;
+    --primary: 36 30% 80%;
+    --primary-foreground: 25 30% 12%;
+    --secondary: 25 15% 20%;
+    --secondary-foreground: 36 25% 92%;
+    --muted: 25 15% 20%;
+    --muted-foreground: 36 20% 75%;
+    --accent: 36 30% 80%;
+    --accent-foreground: 25 30% 12%;
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 36 25% 92%;
+    --border: 25 15% 25%;
+    --input: 25 15% 25%;
+    --ring: 36 30% 80%;
+
+    /* Beige micro accents for dark theme */
+    --micro-accent: 36 30% 80%;
+    --micro-accent-hover: 36 35% 85%;
+    --micro-accent-muted: 36 20% 70%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    @apply font-bold tracking-tight;
+  }
+}
+
+/* Modern UI Elements */
+.glass {
+  @apply bg-white/10 backdrop-blur-md border border-white/20 dark:bg-black/20 dark:border-white/10;
+}
+
+.card-hover {
+  @apply transition-all duration-300 hover:shadow-lg hover:translate-y-[-4px];
+}
+
+.btn-hover {
+  @apply transition-all duration-300 hover:shadow-md hover:scale-[1.02] active:scale-[0.98];
+}
+
+.text-gradient {
+  @apply bg-clip-text text-transparent bg-gradient-to-r from-amber-700 to-amber-900 dark:from-amber-400 dark:to-amber-600;
+}
+
+.bg-gradient {
+  @apply bg-gradient-to-r from-amber-700 to-amber-900 dark:from-amber-600 dark:to-amber-800;
+}
+
+/* Newsletter section - replacing blue/purple with brown */
+.newsletter-section {
+  @apply bg-gradient-to-r from-amber-700 to-amber-900 dark:from-amber-800 dark:to-amber-950;
+}
+
+/* Category underlines - replacing blue with brown */
+.category-underline {
+  @apply bg-amber-800 dark:bg-amber-600;
+}
+
+/* Shop now button - replacing purple with brown */
+.shop-now-button {
+  @apply bg-amber-800 text-white hover:bg-amber-700 dark:bg-amber-600 dark:hover:bg-amber-500;
+}
+
+/* Beige micro accents for dark mode */
+.dark .micro-accent {
+  @apply border-amber-700/40 bg-amber-800/10;
+}
+
+.dark .micro-accent-text {
+  @apply text-amber-200;
+}
+
+.dark .micro-accent-border {
+  @apply border-amber-700/40;
+}
+
+.dark .micro-accent-hover:hover {
+  @apply bg-amber-800/20 border-amber-700/60;
+}
+
+/* Mobile Optimizations */
+@media (max-width: 640px) {
+  .hide-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .hide-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .mobile-padding {
+    @apply px-4 py-3;
+  }
+
+  .mobile-touch-target {
+    @apply min-h-[44px] min-w-[44px];
+  }
+}
+
+/* Animations */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.7;
+  }
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.5s ease-out forwards;
+}
+
+.animate-pulse-slow {
+  animation: pulse 3s infinite;
+}
+
+.animate-float {
+  animation: float 6s ease-in-out infinite;
+}
+
+/* Improved Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  @apply bg-muted/50 rounded-full;
+}
+
+::-webkit-scrollbar-thumb {
+  @apply bg-primary/50 rounded-full hover:bg-primary/70 transition-colors;
+}
+
+/* Utility classes */
+.text-balance {
+  text-wrap: balance;
+}
+
+.hide-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Logo styles */
+.logo-container {
+  @apply flex items-center;
+}
+
+.logo-image {
+  @apply h-10 w-auto mr-2;
+}
+
+/* Mobile bottom navigation */
+.mobile-nav {
+  @apply fixed bottom-0 left-0 right-0 bg-background border-t border-border z-50 sm:hidden;
+}
+
+.mobile-nav-item {
+  @apply flex flex-col items-center justify-center py-2 text-xs text-muted-foreground;
+}
+
+.mobile-nav-item.active {
+  @apply text-primary;
+}
+
+/* Improved focus styles for accessibility */
+:focus-visible {
+  @apply outline-none ring-2 ring-primary ring-offset-2 ring-offset-background;
+}

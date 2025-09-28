@@ -1,0 +1,335 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 30 30% 96%;
+    --foreground: 25 40% 20%;
+
+    --card: 30 30% 98%;
+    --card-foreground: 25 40% 20%;
+
+    --popover: 30 30% 98%;
+    --popover-foreground: 25 40% 20%;
+
+    --primary: 25 70% 35%;
+    --primary-foreground: 30 30% 98%;
+
+    --secondary: 30 20% 90%;
+    --secondary-foreground: 25 40% 20%;
+
+    --muted: 30 20% 90%;
+    --muted-foreground: 25 30% 40%;
+
+    --accent: 30 40% 85%;
+    --accent-foreground: 25 70% 35%;
+
+    --destructive: 0 85% 60%;
+    --destructive-foreground: 30 30% 98%;
+
+    --border: 30 30% 85%;
+    --input: 30 30% 85%;
+    --ring: 25 70% 35%;
+
+    --radius: 0.5rem;
+
+    --gradient-start: 25 70% 35%;
+    --gradient-end: 30 60% 25%;
+  }
+
+  .dark {
+    --background: 25 30% 12%;
+    --foreground: 30 20% 90%;
+
+    --card: 25 30% 15%;
+    --card-foreground: 30 20% 90%;
+
+    --popover: 25 30% 15%;
+    --popover-foreground: 30 20% 90%;
+
+    --primary: 30 50% 80%;
+    --primary-foreground: 25 30% 12%;
+
+    --secondary: 25 30% 20%;
+    --secondary-foreground: 30 20% 90%;
+
+    --muted: 25 30% 20%;
+    --muted-foreground: 30 20% 70%;
+
+    --accent: 25 30% 25%;
+    --accent-foreground: 30 50% 80%;
+
+    --destructive: 0 70% 50%;
+    --destructive-foreground: 30 20% 90%;
+
+    --border: 25 30% 25%;
+    --input: 25 30% 25%;
+    --ring: 30 50% 80%;
+
+    --gradient-start: 30 50% 80%;
+    --gradient-end: 25 40% 60%;
+  }
+
+  /* Black and white theme */
+  .black-white {
+    --background: 0 0% 0%;
+    --foreground: 0 0% 100%;
+    --card: 0 0% 0%;
+    --card-foreground: 0 0% 100%;
+    --popover: 0 0% 0%;
+    --popover-foreground: 0 0% 100%;
+    --primary: 0 0% 100%;
+    --primary-foreground: 0 0% 0%;
+    --secondary: 0 0% 10%;
+    --secondary-foreground: 0 0% 100%;
+    --muted: 0 0% 15%;
+    --muted-foreground: 0 0% 70%;
+    --accent: 0 0% 20%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 100% 50%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 0 0% 20%;
+    --input: 0 0% 20%;
+    --ring: 0 0% 100%;
+  }
+
+  /* White and black theme */
+  .white-black {
+    --background: 0 0% 100%;
+    --foreground: 0 0% 0%;
+    --card: 0 0% 100%;
+    --card-foreground: 0 0% 0%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 0 0% 0%;
+    --primary: 0 0% 0%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 0 0% 95%;
+    --secondary-foreground: 0 0% 0%;
+    --muted: 0 0% 90%;
+    --muted-foreground: 0 0% 40%;
+    --accent: 0 0% 85%;
+    --accent-foreground: 0 0% 0%;
+    --destructive: 0 100% 45%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 0 0% 80%;
+    --input: 0 0% 80%;
+    --ring: 0 0% 0%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+}
+
+/* Custom utility classes */
+.bg-gradient {
+  @apply bg-gradient-to-r from-amber-700 to-amber-900 dark:from-amber-800 dark:to-amber-950;
+}
+
+.text-gradient {
+  @apply bg-gradient-to-r from-amber-700 to-amber-900 dark:from-amber-600 dark:to-amber-400 bg-clip-text text-transparent;
+}
+
+.btn-hover {
+  @apply hover:border-amber-700 hover:text-amber-700 dark:hover:border-amber-500 dark:hover:text-amber-500 transition-all duration-200;
+}
+
+/* Micro accents for dark mode */
+.micro-accent {
+  @apply dark:border-amber-700/50;
+}
+
+.micro-accent-text {
+  @apply dark:text-amber-500;
+}
+
+.micro-accent-bg {
+  @apply dark:bg-amber-900/30;
+}
+
+/* Colorful UI elements */
+/* .text-gradient {
+  @apply bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-indigo-500 dark:from-blue-400 dark:to-purple-400;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+} */
+
+/* Animated background */
+.bg-animated {
+  background-size: 400% 400%;
+  animation: gradient 15s ease infinite;
+}
+
+@keyframes gradient {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+/* Shimmer effect */
+.shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.shimmer::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  transform: translateX(-100%);
+  background-image: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0,
+    rgba(255, 255, 255, 0.2) 20%,
+    rgba(255, 255, 255, 0.5) 60%,
+    rgba(255, 255, 255, 0)
+  );
+  animation: shimmer 2s infinite;
+}
+
+@keyframes shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+/* Glow effect */
+.glow {
+  box-shadow: 0 0 10px rgba(79, 70, 229, 0.3), 0 0 20px rgba(79, 70, 229, 0.2), 0 0 30px rgba(79, 70, 229, 0.1);
+  transition: box-shadow 0.3s ease;
+}
+
+.glow:hover {
+  box-shadow: 0 0 15px rgba(79, 70, 229, 0.4), 0 0 30px rgba(79, 70, 229, 0.3), 0 0 45px rgba(79, 70, 229, 0.2);
+}
+
+/* Black and white theme overrides */
+.black-white .text-gradient,
+.white-black .text-gradient {
+  background-image: none !important;
+  -webkit-text-fill-color: currentColor;
+}
+
+.black-white .bg-gradient-to-r,
+.white-black .bg-gradient-to-r {
+  background-image: none !important;
+}
+
+/* Dark theme colored flares */
+.dark .glow-purple {
+  box-shadow: 0 0 10px rgba(170, 80, 255, 0.3), 0 0 20px rgba(170, 80, 255, 0.2);
+}
+
+.dark .glow-blue {
+  box-shadow: 0 0 10px rgba(80, 140, 255, 0.3), 0 0 20px rgba(80, 140, 255, 0.2);
+}
+
+.dark .glow-teal {
+  box-shadow: 0 0 10px rgba(80, 220, 220, 0.3), 0 0 20px rgba(80, 220, 220, 0.2);
+}
+
+.dark .accent-border-purple {
+  border-color: hsl(var(--accent-purple) / 0.2);
+}
+
+.dark .accent-border-blue {
+  border-color: hsl(var(--accent-blue) / 0.2);
+}
+
+.dark .accent-border-teal {
+  border-color: hsl(var(--accent-teal) / 0.2);
+}
+
+.dark .accent-text-purple {
+  color: hsl(var(--accent-purple));
+}
+
+.dark .accent-text-blue {
+  color: hsl(var(--accent-blue));
+}
+
+.dark .accent-text-teal {
+  color: hsl(var(--accent-teal));
+}
+
+.dark .accent-bg-purple {
+  background-color: hsl(var(--accent-purple) / 0.1);
+}
+
+.dark .accent-bg-blue {
+  background-color: hsl(var(--accent-blue) / 0.1);
+}
+
+.dark .accent-bg-teal {
+  background-color: hsl(var(--accent-teal) / 0.1);
+}
+
+/* Logo styles */
+.editortabs-container {
+  /* Create positioning context for the floating pickers */
+  @apply relative w-16 border-[2px] rounded-lg flex flex-col justify-center items-center ml-1 py-4 gap-4;
+  /* glassmorphism visual style */
+  background: rgba(255, 255, 255, 0.25);
+  box-shadow: 0 2px 30px 0 rgba(31, 38, 135, 0.07);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.logo-image {
+  height: 40px;
+  width: auto;
+}
+
+.scroll-behavior-smooth {
+  scroll-behavior: smooth;
+}
+
+/* Improve the auto-slider transition */
+.auto-slider-container {
+  transition: transform 0.5s ease-in-out;
+}
+
+/* Custom button styling to match the design */
+.btn-primary {
+  background-color: hsl(35, 40%, 25%);
+  transition: all 0.2s ease;
+}
+
+.btn-primary:hover {
+  background-color: hsl(35, 40%, 20%);
+}
+/* Gold accent for special elements */
+.gold-accent {
+  color: hsl(36, 40%, 50%);
+}
+.elegant-heading {
+  font-family: serif;
+  letter-spacing: -0.02em;
+}
+
+/* Hide scrollbar for Chrome, Safari and Opera */
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+/* Hide scrollbar for IE, Edge and Firefox */
+.scrollbar-hide {
+  -ms-overflow-style: none; /* IE and Edge */
+  scrollbar-width: none; /* Firefox */
+}
