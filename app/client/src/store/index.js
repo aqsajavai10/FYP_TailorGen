@@ -10,6 +10,9 @@ const logo1 = (logoImg && typeof logoImg === 'object' && 'src' in logoImg) ? log
 const state = proxy({
   intro: false,
   selectedModel: "shirt",
+  tryOnMode: false, // Add default value
+  showVirtualTryOnImg: false, // Virtual Try-On with Image mode
+  showImageToVideo: false, // Image to Video mode
 
   // top-level (keeps existing UI working, e.g. ColorPicker that expects state.color)
   color: "#c3bcac",
@@ -25,6 +28,8 @@ const state = proxy({
     isFullTexture: false,
     logoDecal: logo1,
     fullDecal: full,
+    logoPosition: [0, 0.04, 0.15],
+    logoScale: 0.15,
   },
   hoodie: {
     color: "#ffffff",

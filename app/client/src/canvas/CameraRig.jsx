@@ -10,6 +10,13 @@ const CameraRig = ({ children }) => {
   const snap = useSnapshot(state);
 
   useFrame((state, delta) => {
+    // Don't modify camera in try-on mode
+    if (snap.tryOnMode) {
+      // Reset rotation to neutral when in try-on mode
+      groupRef.current.rotation.set(0, 0, 0);
+      return;
+    }
+
     const isBreakpoint = window.innerWidth <= 1260;
     const isMobile = window.innerWidth <= 600;
 
@@ -30,8 +37,8 @@ const CameraRig = ({ children }) => {
       }
     }
 
-    // set model camera position
-    easing.damp3(state.camera.position, targetPosition, 0.25, delta);
+    // set model camera position (disabled - use Canvas camera prop instead)
+    // easing.damp3(state.camera.position, targetPosition, 0.25, delta);
 
     // set the model rotation smoothly
     easing.dampE(

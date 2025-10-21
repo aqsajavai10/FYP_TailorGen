@@ -12,9 +12,13 @@ const Shirt = () => {
   const { nodes } = useGLTF('/customizer/shirt_baked.glb');
   const shirtRef = useRef();
   const shirtMaterialRef = useRef();
+  const decalRef = useRef();
 
   const [dragging, setDragging] = useState(false);
   const [lastX, setLastX] = useState(0);
+  const [draggingLogo, setDraggingLogo] = useState(false);
+  const [lastLogoX, setLastLogoX] = useState(0);
+  const [lastLogoY, setLastLogoY] = useState(0);
 
   // ✅ Safe loading: only call useTexture when decal is a valid string
   const logoTexture = shirtState.logoDecal
@@ -32,12 +36,36 @@ const Shirt = () => {
   });
 
   const handlePointerDown = (e) => {
-    setDragging(true);
-    setLastX(e.clientX);
+    // Check if clicking on logo (right-click or specific key)
+    if (e.button === 2 || e.ctrlKey || e.metaKey) {
+      setDraggingLogo(true);
+      setLastLogoX(e.clientX);
+      setLastLogoY(e.clientY);
+    } else {
+      setDragging(true);
+      setLastX(e.clientX);
+    }
   };
-  const handlePointerUp = () => setDragging(false);
+
+  const handlePointerUp = () => {
+    setDragging(false);
+    setDraggingLogo(false);
+  };
+
   const handlePointerMove = (e) => {
-    if (dragging && shirtRef.current) {
+    if (draggingLogo && decalRef.current) {
+      // Move logo horizontally (X) and vertically (Y)
+      const deltaX = (e.clientX - lastLogoX) * 0.001;
+      const deltaY = (e.clientY - lastLogoY) * -0.001; // Invert Y for intuitive movement
+
+      const newPosition = [...shirtState.logoPosition];
+      newPosition[0] += deltaX; // Move left/right
+      newPosition[1] += deltaY; // Move up/down
+
+      state.shirt.logoPosition = newPosition;
+      setLastLogoX(e.clientX);
+      setLastLogoY(e.clientY);
+    } else if (dragging && shirtRef.current) {
       const deltaX = e.clientX - lastX;
       shirtRef.current.rotation.y += deltaX * 0.01;
       setLastX(e.clientX);
@@ -46,11 +74,14 @@ const Shirt = () => {
 
   return (
     <group
-      ref={shirtRef}
-      onPointerDown={handlePointerDown}
-      onPointerUp={handlePointerUp}
-      onPointerMove={handlePointerMove}
-    >
+  ref={shirtRef}
+  scale={[3.0, 3.0, 3.0]}
+  rotation={[0, 0.05, 0]}   // ✅ face front
+  onPointerDown={handlePointerDown}
+  onPointerUp={handlePointerUp}
+  onPointerMove={handlePointerMove}
+>
+
       <mesh castShadow geometry={nodes.T_Shirt_male.geometry} dispose={null}>
         <meshStandardMaterial
           ref={shirtMaterialRef}
@@ -72,9 +103,10 @@ const Shirt = () => {
 
         {shirtState.isLogoTexture && logoTexture && (
           <Decal
-            position={[0, 0.04, 0.15]}
+            ref={decalRef}
+            position={shirtState.logoPosition}
             rotation={[0, 0, 0]}
-            scale={0.15}
+            scale={shirtState.logoScale}
             map={logoTexture}
             anisotropy={16}
             depthTest={false}

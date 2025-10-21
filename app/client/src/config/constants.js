@@ -4,14 +4,17 @@ export const EditorTabs = [
   {
     name: "colorpicker",
     icon: swatch,
+    label: "Color Picker",
   },
   {
     name: "filepicker",
     icon: fileIcon,
+    label: "File Picker",
   },
   {
     name: "aipicker",
     icon: ai,
+    label: "AI Picker",
   },
 ];
 

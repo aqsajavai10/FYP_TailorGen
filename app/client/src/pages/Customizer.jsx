@@ -8,6 +8,7 @@ import { downloadCanvasToImage, reader } from '../config/helpers';
 import { EditorTabs, FilterTabs, DecalTypes, serverUrl } from '../config/constants';
 import { fadeAnimation, slideAnimation } from '../config/motion';
 import { AIPicker, ColorPicker, CustomButton, FilePicker, Tab } from '../components';
+import VirtualTryOnImg from '../canvas/VirtualTryOnImg';
 
 const Customizer = () => {
   const snap = useSnapshot(state);
@@ -16,6 +17,7 @@ const Customizer = () => {
   const [prompt, setPrompt] = useState('');
   const [generatingImg, setGeneratingImg] = useState(false);
   const [activeEditorTab, setActiveEditorTab] = useState('');
+  const [generatedImageUrl, setGeneratedImageUrl] = useState('');
 
   // store filter tab state per model (shirt / hoodie)
   const [activeFilterTab, setActiveFilterTab] = useState({
@@ -135,57 +137,48 @@ const Customizer = () => {
       alert('Please enter a prompt');
       return;
     }
+
+    // Validate prompt: only letters, spaces, and hyphens allowed
+    const promptRegex = /^[a-zA-Z\s\-]+$/;
+    if (!promptRegex.test(prompt)) {
+      alert('Prompt can only contain letters, spaces, and hyphens. No numbers or special characters allowed.');
+      return;
+    }
+
     try {
       setGeneratingImg(true);
-  
-      // Endpoints to try: relative path first, fallback to localhost:5001
-      const endpoints = [
-        '/api/v1/dalle',
-        serverUrl,
-        'http://localhost:5001/api/v1/dalle',
-      ].filter(Boolean);
-  
-      let lastError;
-      for (const api of endpoints) {
-        try {
-          const response = await fetch(api, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ prompt }),
-          });
-  
-          const data = await response.json().catch(() => ({}));
-  
-          if (response.ok) {
-            // ✅ NEW: Use imageUrl returned from backend
-            const photo = data.imageUrl || data.photo;
-            if (!photo) throw new Error('No image returned from AI service');
-  
-            let result;
-            if (photo.startsWith("http") || photo.startsWith("data:")) {
-            result = photo;
-            } else {
-           // backend returned raw base64, so add prefix once
-            result = `data:image/png;base64,${photo}`;
-            }
 
-           // ✅ Debug to make sure result is valid
-           console.log("🔎 AI Raw Response:", photo.substring(0, 50) + "...");
-           console.log("🔎 Final Image URL:", result.substring(0, 50) + "...");
-
-  
-            handleDecals(type, result);
-            lastError = undefined;
-            break;
-          } else {
-            lastError = new Error(data?.error || data?.message || `Request failed: ${response.status}`);
-          }
-        } catch (e) {
-          lastError = e;
-        }
+      // If image already generated, use cached version
+      if (generatedImageUrl) {
+        handleDecals(type, generatedImageUrl);
+        // Also apply to the other type (logo or full)
+        const otherType = type === 'logo' ? 'full' : 'logo';
+        handleDecals(otherType, generatedImageUrl);
+        return;
       }
-  
-      if (lastError) throw lastError;
+      
+      const response = await fetch('/api/v1/dalle', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ prompt }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data?.error || `Request failed: ${response.status}`);
+      }
+
+      if (!data || !data.result || !data.result.sample) {
+        throw new Error('No image URL returned from API');
+      }
+
+      // Cache the image URL
+      setGeneratedImageUrl(data.result.sample);
+
+      // Apply to both logo and full
+      handleDecals('logo', data.result.sample);
+      handleDecals('full', data.result.sample);
     } catch (error) {
       alert(`AI request failed: ${error?.message || error}`);
     } finally {
@@ -194,6 +187,8 @@ const Customizer = () => {
     }
   };
   
+
+  // (removed) mockup photo upload handler
 
   const generateTabContent = () => {
     switch (activeEditorTab) {
@@ -221,33 +216,47 @@ const Customizer = () => {
         <>
           <div className="absolute top-5 left-5 flex gap-2 z-20">
             <button
-              className={`px-3 py-2 rounded ${state.selectedModel === 'shirt' ? 'bg-blue-600 text-white' : 'bg-gray-800 text-white'}`}
+              className={`px-3 py-2 rounded ${state.selectedModel === 'shirt' ? 'bg-black text-white' : 'bg-gray-800 text-white'}`}
               onClick={() => applyModelToTopLevel('shirt')}
             >
-              Shirt
+              Design
             </button>
             <button
-              className={`px-3 py-2 rounded ${state.selectedModel === 'hoodie' ? 'bg-blue-600 text-white' : 'bg-gray-800 text-white'}`}
-              onClick={() => applyModelToTopLevel('hoodie')}
+              className={`px-3 py-2 rounded ${state.tryOnMode ? 'bg-black text-white' : 'bg-gray-800 text-white'}`}
+              onClick={() => state.tryOnMode = !state.tryOnMode}
             >
-              Hoodie
+              {state.tryOnMode ? 'Exit Try-On' : 'Virtual Try-On'}
+            </button>
+            <button
+              className={`px-3 py-2 rounded ${state.showVirtualTryOnImg ? 'bg-black text-white' : 'bg-gray-800 text-white'}`}
+              onClick={() => state.showVirtualTryOnImg = !state.showVirtualTryOnImg}
+            >
+              {state.showVirtualTryOnImg ? 'Exit Try-On Img' : 'Try-On with Image'}
+            </button>
+            <button
+              className={`px-3 py-2 rounded ${state.showImageToVideo ? 'bg-black text-white' : 'bg-gray-800 text-white'}`}
+              onClick={() => state.showImageToVideo = !state.showImageToVideo}
+            >
+              {state.showImageToVideo ? 'Exit Image to Video' : 'Image to Video'}
             </button>
           </div>
 
-          <div
-            className="editortabs-container tabs"
-            style={{ position: 'fixed', top: '112px', left: '12px', zIndex: 200 }}
-          >
-            {EditorTabs.map((tab) => (
-              <Tab
-                key={tab.name}
-                tab={tab}
-                handleClick={() => setActiveEditorTab(prev => (prev !== tab.name ? tab.name : ''))}
-              />
-            ))}
+          {!snap.showVirtualTryOnImg && !snap.showImageToVideo && (
+            <div
+              className="editortabs-container tabs"
+              style={{ position: 'fixed', top: '200px', left: '12px', zIndex: 200 }}
+            >
+              {EditorTabs.map((tab) => (
+                <Tab
+                  key={tab.name}
+                  tab={tab}
+                  handleClick={() => setActiveEditorTab(prev => (prev !== tab.name ? tab.name : ''))}
+                />
+              ))}
 
-            {generateTabContent()}
-          </div>
+              {generateTabContent()}
+            </div>
+          )}
 
           <motion.div className="absolute z-30 top-5 right-5" {...fadeAnimation}>
             <CustomButton
@@ -261,25 +270,27 @@ const Customizer = () => {
             />
           </motion.div>
 
-          <motion.div
-            className="filtertabs-container"
-            style={{ position: 'fixed', left: '50%', transform: 'translateX(-50%)', bottom: 16, zIndex: 200, display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}
-            {...slideAnimation('up')}
-          >
-            {FilterTabs.map((tab) => (
-              <Tab
-                key={tab.name}
-                tab={tab}
-                isFilterTab
-                isActiveTab={activeFilterTab[state.selectedModel][tab.name]}
-                handleClick={() => handleActiveFilterTab(tab.name)}
-              />
-            ))}
+          {!snap.tryOnMode && !snap.showVirtualTryOnImg && !snap.showImageToVideo && (
+            <motion.div
+              className="filtertabs-container"
+              style={{ position: 'fixed', left: '50%', transform: 'translateX(-50%)', bottom: 16, zIndex: 200, display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}
+              {...slideAnimation('up')}
+            >
+              {FilterTabs.map((tab) => (
+                <Tab
+                  key={tab.name}
+                  tab={tab}
+                  isFilterTab
+                  isActiveTab={activeFilterTab[state.selectedModel][tab.name]}
+                  handleClick={() => handleActiveFilterTab(tab.name)}
+                />
+              ))}
 
-            <button className="download-btn" style={{ zIndex: 130 }} onClick={downloadCanvasToImage}>
-              <img src={download} alt="download_image" className="w-3/5 h-3/5 object-contain" />
-            </button>
-          </motion.div>
+              <button className="download-btn" style={{ zIndex: 130 }} onClick={downloadCanvasToImage}>
+                <img src={download} alt="download_image" className="w-3/5 h-3/5 object-contain" />
+              </button>
+            </motion.div>
+          )}
         </>
       )}
     </AnimatePresence>
